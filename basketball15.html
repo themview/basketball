@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Random Zeichen – Onepager</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    /* Seite in zwei Hälften */
+    .container {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .half {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .top {
+      background: #000;
+      color: #fff;
+    }
+
+    .bottom {
+      background: #fff;
+      color: #000;
+    }
+
+    /* Label oben/unten */
+    .label {
+      font-size: clamp(0.8rem, 2vw, 1.1rem);
+      opacity: 0.7;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.05em;
+    }
+
+    /* Symbole ca. 80% der Hälfte */
+    .symbol {
+      font-size: min(40vh, 80vw);
+      line-height: 1;
+      font-weight: 700;
+      white-space: nowrap;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- OBEN: STAND -->
+    <div class="half top">
+      <div class="label">Stand</div>
+      <span id="top-symbol" class="symbol"></span>
+    </div>
+
+    <!-- UNTEN: BALL -->
+    <div class="half bottom">
+      <div class="label">Ball</div>
+      <span id="bottom-symbol" class="symbol"></span>
+    </div>
+
+  </div>
+
+  <script>
+    // Zeichen oben
+    const topSymbols = ['▲', '#', '■', '◆'];
+
+    // Zeichen unten
+    const bottomSymbols = ['1', '2', '3', '4', 'X'];
+
+    const topEl = document.getElementById('top-symbol');
+    const bottomEl = document.getElementById('bottom-symbol');
+
+    function getRandomDifferent(array, current) {
+      if (!current) return array[Math.floor(Math.random() * array.length)];
+      let next = current;
+      while (next === current) {
+        next = array[Math.floor(Math.random() * array.length)];
+      }
+      return next;
+    }
+
+    function updateTopSymbol() {
+      const current = topEl.textContent;
+      topEl.textContent = getRandomDifferent(topSymbols, current);
+    }
+
+    function updateBottomSymbol() {
+      // Entscheidung: 1 Wert oder 2 Werte?
+      const isDouble = Math.random() < 0.5; // 50% Chance auf zwei Werte
+
+      if (!isDouble) {
+        // EINZELNER WERT
+        const current = bottomEl.textContent;
+        bottomEl.textContent = getRandomDifferent(bottomSymbols, current);
+      } else {
+        // ZWEI WERTE
+        let first = bottomSymbols[Math.floor(Math.random() * bottomSymbols.length)];
+        let second = bottomSymbols[Math.floor(Math.random() * bottomSymbols.length)];
+
+        // Falls beide identisch -> neu ziehen
+        while (second === first) {
+          second = bottomSymbols[Math.floor(Math.random() * bottomSymbols.length)];
+        }
+
+        bottomEl.textContent = `${first} / ${second}`;
+      }
+    }
+
+    // Startwerte
+    updateTopSymbol();
+    updateBottomSymbol();
+
+    // Intervalle
+    setInterval(updateTopSymbol, 10000);   // oben alle 10s
+    setInterval(updateBottomSymbol, 20000); // unten alle 20s
+  </script>
+</body>
+</html>
